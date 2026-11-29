@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach Adventure</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;color:#17445b;
+ background:linear-gradient(#72d9ef 0%,#c9f5f2 48%,#ffe5a0 48%,#f8d98d 100%);
+}
+#app{max-width:850px;margin:auto;padding:14px}
+header{text-align:center}
+h1{font-size:clamp(30px,6vw,43px);color:#087c91;margin:8px}
+.subtitle{font-weight:bold}
+.panel{
+ background:#ffffffef;border:3px solid white;border-radius:24px;
+ padding:20px;margin:14px 0;text-align:center;
+ box-shadow:0 8px 20px #24677b30;
+}
+input{
+ width:100%;max-width:340px;padding:14px;border:2px solid #82d6e5;
+ border-radius:13px;font-size:18px;text-align:center;margin:12px auto;
+}
+button{font-family:inherit;cursor:pointer}
+.mainBtn{
+ border:0;border-radius:14px;padding:14px 23px;
+ background:#ff9d42;color:white;font-size:18px;
+ font-weight:bold;box-shadow:0 5px 0 #d87924;
+}
+#gameScreen,#messageScreen{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:white;border-radius:13px;padding:10px 3px;font-size:13px;font-weight:bold}
+.stat span{display:block;font-size:19px;margin-top:5px}
+.progressOuter{height:12px;background:#d9edf0;border-radius:20px;overflow:hidden}
+#progress{height:100%;width:0;background:#21bd9b}
+#levelTitle{font-size:23px;color:#07869b;font-weight:bold;margin:17px 0}
+#question{font-size:20px;font-weight:bold;line-height:1.4;margin:14px 0}
+#pictureArea{
+ min-height:145px;display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:10px;padding:13px;background:#effbff;
+ border:2px dashed #a8dce5;border-radius:18px;margin:14px 0;
+}
+.bigPic{font-size:78px}
+.smallPic{font-size:34px}
+#towel{
+ width:105px;height:72px;border:4px solid white;border-radius:8px;
+ background:repeating-linear-gradient(90deg,#f15c6c 0 13px,#fff 13px 25px,#42b8cf 25px 38px,#fff 38px 50px);
+ box-shadow:0 4px 8px #4565;transform:rotate(-6deg);
+}
+.miniTowel{
+ display:inline-block;width:37px;height:26px;border:2px solid white;
+ border-radius:4px;
+ background:repeating-linear-gradient(90deg,#f15c6c 0 5px,#fff 5px 10px,#42b8cf 10px 15px,#fff 15px 20px);
+}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
+.option{
+ min-height:58px;padding:11px 7px;border-radius:13px;
+ border:2px solid #8bd4e3;background:#e6f8ff;
+ color:#17445b;font-size:17px;font-weight:bold;overflow-wrap:anywhere;
+}
+.option:disabled{opacity:.6}
+#matchingBoard{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:9px;margin-top:15px;
+}
+.matchCard{
+ min-width:0;min-height:75px;padding:6px;
+ border:3px solid #a5dce7;border-radius:13px;
+ background:linear-gradient(145deg,#fff,#e2f7ff);
+ color:#17445b;font-size:16px;font-weight:bold;
+ display:flex;align-items:center;justify-content:center;
+ overflow-wrap:anywhere;
+ box-shadow:0 3px 0 #b1dce4;
+}
+.matchCard.imageCard{font-size:33px}
+.matchCard.selected{border-color:#ff9d42;background:#fff0d9}
+.matchCard.matched{visibility:hidden;pointer-events:none}
+#matchStatus{font-weight:bold;color:#07869b;margin:12px}
+#spellInput{display:none;text-transform:lowercase}
+#checkBtn{display:none;margin:8px auto}
+#feedback{min-height:32px;margin-top:12px;font-size:18px;font-weight:bold}
+.footer{text-align:center;padding:15px;color:#557b88;font-size:13px}
+@media(max-width:520px){
+ .panel{padding:13px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ #matchingBoard{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .matchCard{min-height:65px;font-size:13px}
+ .matchCard.imageCard{font-size:27px}
+ .option{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+ <h1>🏖️ Beach Adventure</h1>
+ <div class="subtitle">A Fun English Challenge!</div>
+</header>
+
+<section id="startScreen" class="panel">
+ <div style="font-size:70px">🌊 🐚 🏝️</div>
+ <h2>Welcome, Explorer!</h2>
+ <p>Enter your name to start.</p>
+ <input id="nameInput" placeholder="Your name" maxlength="20">
+ <br>
+ <button class="mainBtn" onclick="startGame()">START GAME 🚀</button>
+ <p>4 Levels · 5 Lives · 180 Seconds</p>
+ <div class="footer">Created by Ms. Ramezanzadeh</div>
+</section>
+
+<section id="gameScreen">
+ <div class="stats">
+  <div class="stat">PLAYER<span id="player">-</span></div>
+  <div class="stat">LIVES<span id="lives">❤️❤️❤️❤️❤️</span></div>
+  <div class="stat">TIME<span id="time">180</span></div>
+  <div class="stat">SCORE<span id="score">0</span></div>
+ </div>
+ <div class="progressOuter"><div id="progress"></div></div>
+ <div class="panel">
+  <div id="levelTitle">LEVEL 1</div>
+  <div id="question"></div>
+  <div id="pictureArea"></div>
+  <div id="options" class="options"></div>
+  <div id="matchingBoard"></div>
+  <div id="matchStatus"></div>
+  <input id="spellInput" placeholder="Write the word here" autocomplete="off">
+  <button id="checkBtn" class="mainBtn" onclick="checkSpelling()">CHECK ANSWER ✓</button>
+  <div id="feedback"></div>
+ </div>
+ <div class="footer">Created by Ms. Ramezanzadeh</div>
+</section>
+
+<section id="messageScreen" class="panel">
+ <div id="messageEmoji" style="font-size:75px">⭐</div>
+ <h2 id="messageTitle">Level completed!</h2>
+ <p id="messageText"></p>
+ <button id="messageBtn" class="mainBtn" onclick="continueGame()">NEXT LEVEL</button>
+ <div class="footer">Created by Ms. Ramezanzadeh</div>
+</section>
+</div>
+
+<script>
+"use strict";
+
+const items=[
+ {word:"sea",icon:"🌊"},
+ {word:"beach",icon:"🏝️"},
+ {word:"shell",icon:"🐚"},
+ {word:"crab",icon:"🦀"},
+ {word:"sand",icon:"🟡"},
+ {word:"sandcastle",icon:"🏰"},
+ {word:"spade",icon:"🪏"},
+ {word:"bucket",icon:"🪣"},
+ {word:"towel",icon:"towel"},
+ {word:"umbrella",icon:"⛱️"}
+];
+
+const countItems=[
+ {singular:"shell",plural:"shells",icon:"🐚"},
+ {singular:"umbrella",plural:"umbrellas",icon:"⛱️"},
+ {singular:"crab",plural:"crabs",icon:"🦀"},
+ {singular:"bucket",plural:"buckets",icon:"🪣"},
+ {singular:"spade",plural:"spades",icon:"🪏"},
+ {singular:"towel",plural:"towels",icon:"towel"},
+ {singular:"sandcastle",plural:"sandcastles",icon:"🏰"},
+ {singular:"shell",plural:"shells",icon:"🐚"},
+ {singular:"umbrella",plural:"umbrellas",icon:"⛱️"},
+ {singular:"crab",plural:"crabs",icon:"🦀"}
+];
+
+let playerName="",lives=5,score=0,timeLeft=180;
+let level=1,index=0,questions=[],current=null;
+let timer=null,locked=false,audioCtx=null;
+let selectedCard=null,matchedPairs=0,matchCards=[];
+
+const $=id=>document.getElementById(id);
+
+function shuffle(array){
+ let a=[...array];
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function imageHTML(item,big){
+ if(item.icon==="towel"){
+  return big?'<div id="towel"></div>':'<span class="miniTowel"></span>';
+ }
+ return `<span class="${big?'bigPic':'smallPic'}">${item.icon}</span>`;
+}
+
+function speak(word){
+ try{
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(word);
+  u.lang="en-US";u.rate=.85;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+
+function setupAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+ }catch(e){}
+}
+
+function sound(type){
+ try{
+  if(!audioCtx)return;
+  const notes={
+   correct:[660,880],wrong:[220],
+   level:[523,659,784],win:[523,659,784,1046],lose:[330,220]
+  }[type]||[440];
+  notes.forEach((freq,i)=>{
+   let osc=audioCtx.createOscillator();
+   let gain=audioCtx.createGain();
+   let start=audioCtx.currentTime+i*.14;
+   osc.frequency.value=freq;
+   gain.gain.setValueAtTime(.001,start);
+   gain.gain.linearRampToValueAtTime(.13,start+.025);
+   gain.gain.exponentialRampToValueAtTime(.001,start+.19);
+   osc.connect(gain);gain.connect(audioCtx.destination);
+   osc.start(start);osc.stop(start+.2);
+  });
+ }catch(e){}
+}
+
+function startGame(){
+ let name=$("nameInput").value.trim();
+ if(!name){alert("Please enter your name!");return}
+ playerName=name;
+ setupAudio();
+ $("startScreen").style.display="none";
+ $("gameScreen").style.display="block";
+ $("player").textContent=playerName;
+ lives=5;score=0;timeLeft=180;
+ updateStats();
+ timer=setInterval(()=>{
+  timeLeft--;updateStats();
+  if(timeLeft<=0)endGame(false,"Time is up!");
+ },1000);
+ startLevel(1);
+}
+
+function startLevel(n){
+ level=n;index=0;locked=false;
+ $("messageScreen").style.display="none";
+ $("gameScreen").style.display="block";
+ $("levelTitle").textContent=[
+  "","LEVEL 1 · PICTURE QUIZ",
+  "LEVEL 2 · PICTURE AND WORD MATCH",
+  "LEVEL 3 · COUNTING CHALLENGE",
+  "LEVEL 4 · SPELLING CHALLENGE"
+ ][level];
+
+ $("options").innerHTML="";
+ $("matchingBoard").innerHTML="";
+ $("matchStatus").textContent="";
+ $("pictureArea").innerHTML="";
+ $("feedback").textContent="";
+ $("spellInput").style.display="none";
+ $("checkBtn").style.display="none";
+
+ if(level===1)questions=shuffle(items).map(item=>({item}));
+ if(level===2)prepareMatching();
+ if(level===3)questions=shuffle(countItems).map((item,i)=>({
+  item:item,count:i+1
+ }));
+ if(level===4)questions=shuffle(items).map(item=>({item}));
+
+ if(level!==2)showQuestion();
+}
+
+function updateProgress(){
+ $("progress").style.width=(((level-1)*10+index)/40*100)+"%";
+}
+
+function showQuestion(){
+ locked=false;
+ current=questions[index];
+ $("options").innerHTML="";
+ $("matchingBoard").innerHTML="";
+ $("matchStatus").textContent="";
+ $("pictureArea").innerHTML="";
+ $("feedback").textContent="";
+ $("spellInput").style.display="none";
+ $("checkBtn").style.display="none";
+ $("spellInput").value="";
+ updateProgress();
+
+ if(level===1){
+  $("question").textContent="What is this?";
+  $("pictureArea").innerHTML=imageHTML(current.item,true);
+  makeWordOptions(current.item);
+  speak(current.item.word);
+ }
+ else if(level===3){
+  $("question").textContent="Count the objects. Choose the correct sentence.";
+  let html="";
+  for(let i=0;i<current.count;i++){
+   html+=imageHTML(current.item,false);
+  }
+  $("pictureArea").innerHTML=html;
+  makeSentenceOptions(current);
+  speak(current.count===1?current.item.singular:current.item.plural);
+ }
+ else if(level===4){
+  $("question").textContent="Look at the picture. Write the correct word.";
+  $("pictureArea").innerHTML=imageHTML(current.item,true);
+  $("spellInput").style.display="block";
+  $("checkBtn").style.display="inline-block";
+  speak(current.item.word);
+ }
+ updateStats();
+}
+
+/* LEVEL 1 */
+function makeWordOptions(item){
+ let wrong=shuffle(items.filter(x=>x.word!==item.word)).slice(0,3);
+ shuffle([item,...wrong]).forEach(x=>{
+  addOption(x.word,x.word===item.word);
+ });
+}
+
+/* LEVEL 2: IMAGE + WRITTEN WORD MATCHING */
+function prepareMatching(){
+ locked=false;
+ selectedCard=null;
+ matchedPairs=0;
+
+ $("question").textContent="Match each picture with its correct word.";
+ $("pictureArea").innerHTML=
+  '<div style="font-size:18px;font-weight:bold">Tap one picture, then tap its matching word.</div>';
+
+ let cards=[];
+ items.forEach((item,i)=>{
+  cards.push({id:i,type:"image",item:item});
+  cards.push({id:i,type:"word",item:item});
+ });
+ matchCards=shuffle(cards);
+
+ const board=$("matchingBoard");
+ board.innerHTML="";
+ matchCards.forEach((card,position)=>{
+  let btn=document.createElement("button");
+  btn.className="matchCard "+(card.type==="image"?"imageCard":"wordCard");
+  btn.dataset.id=card.id;
+  btn.dataset.type=card.type;
+  btn.dataset.position=position;
+  btn.innerHTML=card.type==="image"
+   ?imageHTML(card.item,false)
+   :card.item.word;
+  btn.onclick=()=>selectMatch(btn,card);
+  board.appendChild(btn);
+ });
+
+ $("matchStatus").textContent="Matches: 0 / 10";
+ $("options").innerHTML="";
+ speak("Match the picture with the word");
+ updateProgress();
+}
+
+function selectMatch(button,card){
+ if(locked||button.classList.contains("matched"))return;
+
+ if(!selectedCard){
+  selectedCard={button,card};
+  button.classList.add("selected");
+  speak(card.type==="word"?card.item.word:"picture");
+  return;
+ }
+
+ if(selectedCard.button===button){
+  button.classList.remove("selected");
+  selectedCard=null;
+  return;
+ }
+
+ if(selectedCard.card.type===card.type){
+  selectedCard.button.classList.remove("selected");
+  selectedCard={button,card};
+  button.classList.add("selected");
+  return;
+ }
+
+ const first=selectedCard;
+ const second={button,card};
+ selectedCard=null;
+
+ if(first.card.id===second.card.id){
+  sound("correct");
+  first.button.classList.remove("selected");
+  first.button.classList.add("matched");
+  second.button.classList.add("matched");
+  matchedPairs++;
+  score+=10;
+  $("matchStatus").textContent="Matches: "+matchedPairs+" / 10";
+  $("feedback").textContent="⭐ Great match!";
+  $("feedback").style.color="#159b65";
+  updateStats();
+  updateProgress();
+
+  if(matchedPairs===10){
+   locked=true;
+   setTimeout(levelComplete,700);
+  }
+ }else{
+  lives--;
+  sound("wrong");
+  first.button.classList.add("selected");
+  second.button.classList.add("selected");
+  $("feedback").textContent="Not a match. Try again!";
+  $("feedback").style.color="#d84b4b";
+  updateStats();
+  locked=true;
+
+  setTimeout(()=>{
+   first.button.classList.remove("selected");
+   second.button.classList.remove("selected");
+   locked=false;
+   if(lives<=0)endGame(false,"You have used all your lives.");
+  },850);
+ }
+}
+
+/* LEVEL 3: COUNTING AND CORRECT SINGULAR/PLURAL */
+function makeSentenceOptions(q){
+ const n=q.count;
+ const noun=n===1?q.item.singular:q.item.plural;
+ const correct=n===1
+  ?"There is one "+noun+"."
+  :"There are "+numberWord(n)+" "+noun+".";
+
+ let wrong=[];
+ let candidates=shuffle([1,2,3,4,5,6,7,8,9,10]).filter(x=>x!==n);
+ candidates=candidates.slice(0,3);
+
+ candidates.forEach(x=>{
+  const wrongNoun=x===1?q.item.singular:q.item.plural;
+  wrong.push(
+   x===1
+    ?"There is one "+wrongNoun+"."
+    :"There are "+numberWord(x)+" "+wrongNoun+"."
+  );
+ });
+
+ shuffle([correct,...wrong]).forEach(sentence=>{
+  addOption(sentence,sentence===correct);
+ });
+}
+
+function numberWord(n){
+ return ["zero","one","two","three","four","five","six","seven","eight","nine","ten"][n];
+}
+
+/* ANSWERS */
+function addOption(text,isCorrect){
+ let btn=document.createElement("button");
+ btn.className="option";
+ btn.textContent=text;
+ btn.onclick=()=>answer(isCorrect);
+ $("options").appendChild(btn);
+}
+
+function answer(correct){
+ if(locked)return;
+ locked=true;
+
+ if(correct){
+  score+=10;
+  sound("correct");
+  $("feedback").textContent="🌟 Excellent! Correct answer!";
+  $("feedback").style.color="#159b65";
+  updateStats();
+  setTimeout(()=>{
+   index++;
+   if(index>=10)levelComplete();
+   else showQuestion();
+  },750);
+ }else{
+  lives--;
+  sound("wrong");
+  $("feedback").textContent="❌ Not quite! Try again.";
+  $("feedback").style.color="#d84b4b";
+  updateStats();
+
+  if(lives<=0){
+   setTimeout(()=>endGame(false,"You have used all your lives."),650);
+  }else{
+   setTimeout(()=>{
+    $("feedback").textContent="Try again!";
+    locked=false;
+    if(level===4){
+     $("spellInput").value="";
+     $("spellInput").focus();
+    }
+   },650);
+  }
+ }
+}
+
+/* LEVEL 4 */
+function checkSpelling(){
+ if(locked)return;
+ const typed=$("spellInput").value.trim().toLowerCase();
+ if(!typed){
+  $("feedback").textContent="Please write the word first.";
+  return;
+ }
+ answer(typed===current.item.word);
+}
+
+function levelComplete(){
+ sound("level");
+ locked=true;
+ $("gameScreen").style.display="none";
+ $("messageScreen").style.display="block";
+ $("messageEmoji").textContent="🌟";
+ $("messageTitle").textContent="LEVEL "+level+" COMPLETED!";
+ $("messageText").textContent=
+  "Wonderful work, "+playerName+"! You are ready for the next challenge.";
+ $("messageBtn").textContent=level===4?"SEE MY RESULT":"NEXT LEVEL";
+}
+
+function continueGame(){
+ if(level<4)startLevel(level+1);
+ else endGame(true,"You completed all four levels!");
+}
+
+function updateStats(){
+ $("lives").textContent=
+  "❤️".repeat(Math.max(0,lives))+"🖤".repeat(5-Math.max(0,lives));
+ $("score").textContent=score;
+ $("time").textContent=timeLeft;
+}
+
+function endGame(won,message){
+ clearInterval(timer);
+ locked=true;
+ try{speechSynthesis.cancel()}catch(e){}
+ $("gameScreen").style.display="none";
+ $("messageScreen").style.display="block";
+ $("messageEmoji").textContent=won?"🏆":"🌈";
+ $("messageTitle").textContent=won?"YOU WIN!":"GAME OVER";
+ $("messageText").textContent=
+  message+" "+playerName+", your final score is "+score+".";
+ $("messageBtn").textContent="PLAY AGAIN";
+ $("messageBtn").onclick=()=>location.reload();
+ sound(won?"win":"lose");
+}
+
+$("spellInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")checkSpelling();
+});
+</script>
+</body>
+</html>
